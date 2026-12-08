@@ -349,16 +349,16 @@
             .nav-item .text { font-size: 10px; letter-spacing: 0; }
         }
 
-        /* ===== v2 · 宽松布局 + 功能卡片（覆盖上方紧凑规则） ===== */
-        .view { padding: 22px 16px 32px; }
-        .ios-card { padding: 20px 20px 22px; margin-bottom: 16px; border-radius: 22px; }
-        .ios-card-header { margin-bottom: 16px; }
+        /* ===== v2 · 适度紧凑布局 + 功能卡片（覆盖上方旧紧凑规则） ===== */
+        .view { padding: 18px 14px 26px; }
+        .ios-card { padding: 16px 16px 18px; margin-bottom: 13px; border-radius: 20px; }
+        .ios-card-header { margin-bottom: 12px; }
         .ios-card-title { font-size: 16px; }
-        .ios-card-title .emoji { font-size: 20px; }
-        .form-group { margin-bottom: 16px; }
-        .form-group label { font-size: 13px; margin-bottom: 8px; }
+        .ios-card-title .emoji { font-size: 19px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { font-size: 12.5px; margin-bottom: 6px; }
         .form-group input, .form-group select, .form-group textarea {
-            width: 100%; padding: 12px 14px; font-size: 14px; border-radius: 14px;
+            width: 100%; padding: 10px 12px; font-size: 13.5px; border-radius: 12px;
             background: var(--input-bg); border: 1px solid var(--separator);
             color: var(--text-primary); outline: none; transition: all var(--transition); font-family: var(--font);
         }
@@ -366,59 +366,59 @@
             border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,122,255,0.12); background: #fff;
         }
         .form-group input::placeholder, .form-group textarea::placeholder { color: var(--text-quaternary); }
-        .form-grid-2 { gap: 14px; }
-        .btn { min-height: 42px; padding: 10px 18px; font-size: 14px; }
-        .btn-sm { min-height: 30px; padding: 6px 12px; font-size: 12px; }
-        .btn-ghost { min-height: 34px; }
-        .batch-row { gap: 12px; }
-        .batch-row .btn { min-height: 42px; }
-        .alert { padding: 11px 14px; font-size: 13px; margin-top: 12px; }
-        .search-box { margin-bottom: 20px; padding: 10px 16px; }
-        .stats-bar { gap: 14px; margin-bottom: 20px; }
-        .stat-item { padding: 14px 16px; }
-        .stat-item .num { font-size: 22px; }
-        .record-list { gap: 14px; }
-        .record-item { padding: 16px 18px; gap: 10px; border-radius: var(--radius); }
-        .record-item .phone { font-size: 17px; }
-        .ios-list { margin-top: 12px; }
-        .ios-list-item { padding: 11px 14px; }
-        .order-link-box { padding: 12px 14px; margin: 12px 0 10px; }
-        .pagination { margin-top: 24px; padding-top: 20px; }
-        .btn-page { min-height: 42px; padding: 10px 18px; }
-        .empty-state { padding: 48px 0; }
-        .config-collapse { margin-top: 16px; }
+        .form-grid-2 { gap: 12px; }
+        .btn { min-height: 38px; padding: 9px 16px; font-size: 13.5px; }
+        .btn-sm { min-height: 28px; padding: 5px 11px; font-size: 11.5px; }
+        .btn-ghost { min-height: 32px; }
+        .batch-row { gap: 10px; }
+        .batch-row .btn { min-height: 38px; }
+        .alert { padding: 9px 12px; font-size: 12.5px; margin-top: 10px; }
+        .search-box { margin-bottom: 14px; padding: 9px 14px; }
+        .stats-bar { gap: 12px; margin-bottom: 14px; }
+        .stat-item { padding: 12px 13px; }
+        .stat-item .num { font-size: 20px; }
+        .record-list { gap: 11px; }
+        .record-item { padding: 13px 14px; gap: 8px; border-radius: var(--radius-sm); }
+        .record-item .phone { font-size: 16px; }
+        .ios-list { margin-top: 10px; }
+        .ios-list-item { padding: 9px 12px; }
+        .order-link-box { padding: 10px 12px; margin: 10px 0 8px; }
+        .pagination { margin-top: 18px; padding-top: 16px; }
+        .btn-page { min-height: 38px; padding: 9px 16px; }
+        .empty-state { padding: 40px 0; }
+        .config-collapse { margin-top: 12px; }
 
         /* --- 公告卡片辅助样式（沿用 ios-card 原生主题） --- */
         .notice-status { font-size: 12px; color: var(--text-tertiary); font-weight: 400; }
         .notice-status.is-on { color: #1d8b3c; font-weight: 600; }
-        .notice-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+        .notice-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 7px; flex-wrap: wrap; }
         .notice-tip { font-size: 12px; color: var(--text-tertiary); }
         .notice-counter { font-size: 11px; color: var(--text-quaternary); font-weight: 600; }
         .notice-sample { border: none; background: transparent; color: var(--primary); font-size: 12px; font-weight: 500; cursor: pointer; padding: 2px 0; font-family: var(--font); }
         .notice-sample:hover { text-decoration: underline; }
-        .notice-preview-wrap { margin: 16px 0; }
-        .notice-preview-label { font-size: 12px; color: var(--text-tertiary); margin-bottom: 8px; }
+        .notice-preview-wrap { margin: 13px 0; }
+        .notice-preview-label { font-size: 12px; color: var(--text-tertiary); margin-bottom: 7px; }
         .notice-preview-box {
-            padding: 14px 16px 14px 34px; background: linear-gradient(135deg, rgba(255,149,0,0.10), rgba(255,149,0,0.04));
+            padding: 11px 13px 11px 32px; background: linear-gradient(135deg, rgba(255,149,0,0.10), rgba(255,149,0,0.04));
             border: 1.5px solid rgba(255,149,0,0.3); border-radius: var(--radius-sm);
-            font-size: 14px; color: #B25900; font-weight: 600; line-height: 1.6;
-            white-space: pre-wrap; word-break: break-word; position: relative; min-height: 48px;
+            font-size: 13.5px; color: #B25900; font-weight: 600; line-height: 1.55;
+            white-space: pre-wrap; word-break: break-word; position: relative; min-height: 42px;
         }
         .notice-preview-box::before { content: "📢"; position: absolute; top: -9px; left: 12px; background: #fff; padding: 0 4px; font-size: 15px; border-radius: 4px; }
         .notice-preview-box.is-empty { color: var(--text-quaternary); font-weight: 400; background: var(--input-bg); border: 1px dashed var(--separator); }
         .notice-preview-box.is-empty::before { content: "👀"; }
 
-        /* --- 小屏微调（仍比原版宽松） --- */
+        /* --- 小屏微调（保持适度紧凑） --- */
         @media (max-width: 420px) {
-            .view { padding: 18px 12px 26px; }
-            .ios-card { padding: 16px 16px 18px; margin-bottom: 14px; }
-            .form-group { margin-bottom: 14px; }
-            .form-group label { font-size: 12.5px; }
-            .form-group input, .form-group select, .form-group textarea { padding: 11px 12px; font-size: 13.5px; }
-            .btn { min-height: 40px; padding: 9px 14px; font-size: 13px; }
+            .view { padding: 15px 11px 22px; }
+            .ios-card { padding: 13px 13px 15px; margin-bottom: 11px; }
+            .form-group { margin-bottom: 11px; }
+            .form-group label { font-size: 12px; }
+            .form-group input, .form-group select, .form-group textarea { padding: 9px 11px; font-size: 13px; }
+            .btn { min-height: 36px; padding: 8px 13px; font-size: 12.5px; }
             .ios-card-title { font-size: 15px; }
-            .record-item { padding: 14px; }
-            .stat-item { padding: 12px 10px; }
+            .record-item { padding: 12px; }
+            .stat-item { padding: 10px 9px; }
         }
     </style>
 </head>
@@ -635,25 +635,6 @@
 
                 <button class="btn btn-primary btn-block" onclick="saveNotice()">保存公告</button>
                 <div id="noticeSaveResult" class="hidden alert alert-success">✅ 公告已保存并发布到用户端</div>
-            </div>
-
-            <div class="ios-card">
-                <div class="ios-card-header">
-                    <span class="ios-card-title"><span class="emoji">🧹</span> 交接清空</span>
-                </div>
-                <p style="font-size: 13px; color: var(--text-tertiary); line-height: 1.6; margin-bottom: 14px;">
-                    出售或转交前使用。清除本机与云端保存的 API 账号密码、项目 ID、过滤参数、用户端公告、倒计时设置，以及记住的登录密码，并退出登录。清空后需重新填写账号密码才能取号。
-                </p>
-                <button class="btn btn-danger btn-block" onclick="clearAllConfig()">🧹 一键清空配置</button>
-                <div id="clearConfigResult" class="hidden alert alert-success" style="margin-top: 10px;">✅ 配置已清空</div>
-
-                <div style="height: 1px; background: var(--separator); margin: 18px 0;"></div>
-
-                <p style="font-size: 13px; color: var(--text-tertiary); line-height: 1.6; margin-bottom: 14px;">
-                    服务器上还留着历史订单（含手机号与验证码），出售前建议一并删除。仅清订单与接码记录，不影响号池里已添加的号码。
-                </p>
-                <button class="btn btn-secondary btn-block" onclick="clearServerOrders()">🗑 清空服务器订单记录</button>
-                <div id="clearOrdersResult" class="hidden alert alert-success" style="margin-top: 10px;">✅ 订单记录已清空</div>
             </div>
 
             <div class="ios-card" style="text-align: center;">
@@ -983,96 +964,6 @@
                     el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2000);
                     updateNoticeUI();
                     showToast('✅ 公告已发布到用户端');
-                };
-
-                /* ---------- 交接清空 ---------- */
-                window.clearAllConfig = async function() {
-                    if (!confirm('确定清空全部保存的配置吗？\n\n将清除：API 账号密码、项目 ID、过滤参数、用户端公告、倒计时设置、记住的登录密码。\n\n清空后会自动退出登录，需重新填写账号密码才能使用。此操作不可恢复。')) return;
-
-                    showToast('⏳ 正在清空配置...');
-
-                    // 1) 云端配置清空（复用 saveApiConfig，全部字段置空）
-                    let cloudOk = false;
-                    try {
-                        const qs = new URLSearchParams({
-                            action:       'saveApiConfig',
-                            apiUser:      '',
-                            apiPass:      '',
-                            sid:          DEFAULT_CONFIG.sid,
-                            ascription:   '',
-                            paragraph:    '',
-                            exclude:      '',
-                            uid:          '',
-                            customNotice: ''
-                        });
-                        const resp = await fetch(`${API_BASE}?${qs.toString()}`);
-                        const data = await resp.json();
-                        cloudOk = !!(data && data.success);
-                    } catch (e) {
-                        console.warn('云端配置清空失败:', e);
-                    }
-
-                    // 2) 本地缓存与记住的密码
-                    try {
-                        localStorage.removeItem(CONFIG_KEY);
-                        localStorage.removeItem(TTL_KEY);
-                        localStorage.removeItem('admin_remembered');
-                        sessionStorage.removeItem('admin_logged_in');
-                    } catch (e) {}
-
-                    // 3) 界面复位
-                    applyConfigToForm(Object.assign({}, DEFAULT_CONFIG));
-                    const ttlEl = document.getElementById('customOrderTtl');
-                    if (ttlEl) ttlEl.value = 180;
-                    updateTtlBadge(180);
-                    updateNoticeUI();
-
-                    const el = document.getElementById('clearConfigResult');
-                    if (el) {
-                        if (cloudOk) {
-                            el.textContent = '✅ 配置已清空（云端已同步），即将退出登录';
-                            el.classList.remove('hidden');
-                            el.classList.remove('alert-error');
-                            el.classList.add('alert-success');
-                        } else {
-                            el.textContent = '⚠️ 本机已清空，但云端同步失败，请检查网络后重试';
-                            el.classList.remove('hidden', 'alert-success');
-                            el.classList.add('alert-error');
-                        }
-                    }
-                    showToast(cloudOk ? '✅ 配置已清空' : '⚠️ 云端同步失败，请检查网络');
-
-                    // 4) 退出登录，交接到干净的登录页
-                    setTimeout(() => {
-                        adminBox.classList.add('hidden');
-                        loginBox.classList.remove('hidden');
-                        if (loginPass) loginPass.value = '';
-                        if (rememberMe) rememberMe.checked = false;
-                        if (loginError) loginError.classList.add('hidden');
-                    }, 1000);
-                };
-
-                window.clearServerOrders = async function() {
-                    if (!confirm('确定清空服务器上的全部订单记录吗？\n\n将删除：全部订单、历史接码记录（手机号与验证码）。此操作不可恢复。\n\n如果刚更新过代码，需先重新部署 Worker 此按钮才可用。')) return;
-
-                    showToast('⏳ 正在清空订单记录...');
-                    try {
-                        const data = await fetchWithTimeout(`${API_BASE}?action=clearOrders`, 15000);
-                        if (!data || data.success !== true) {
-                            throw new Error((data && data.error) || '后端未支持该操作');
-                        }
-                        const el = document.getElementById('clearOrdersResult');
-                        if (el) {
-                            el.textContent = '✅ 订单记录已清空';
-                            el.classList.remove('hidden');
-                            setTimeout(() => el.classList.add('hidden'), 3000);
-                        }
-                        showToast('✅ 订单记录已清空');
-                        window.cachedActiveOrders = [];
-                        window.recordLoaded = false;
-                    } catch (e) {
-                        showToast('⚠️ 清空失败：' + e.message);
-                    }
                 };
 
                 /* ---------- 订单创建 ---------- */
