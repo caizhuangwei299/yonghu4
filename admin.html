@@ -417,7 +417,10 @@
             </div>
 
             <div data-page-node-id="lAQ1xyy4BowPXRqIXLUiPg" class="ios-card">
-                
+                <div class="ios-card-header" style="cursor: pointer; margin-bottom: 0;" onclick="toggleBaseConfig()">
+                    <span class="ios-card-title"><span class="emoji">⚙️</span> 基础配置</span>
+                    <span id="baseConfigToggleIcon" style="color: var(--text-tertiary); font-size: 13px; font-weight: 600;">▼ 展开</span>
+                </div>
                 <div data-page-node-id="5sNXZI5X6ZEe0LgMzeZqWH" id="baseConfigContent" class="config-collapse hidden-content">
                     <div data-page-node-id="D3xpRl2ajAl8qYUADiDT9x" class="form-grid-2">
                         <div data-page-node-id="2Dy20UqH852EKaQy0ZAIVg" class="form-group"><label data-page-node-id="vHI0SuHj8Gv2nBbmf0yqR8">项目 ID (SID)</label><input data-page-node-id="S2iCRzd90jZ4OGHhbTfbTp" type="text" id="configSid" placeholder="24085"></div>
@@ -438,7 +441,10 @@
             </div>
 
             <div data-page-node-id="CWdxpT6ispG4e9E1CO2NDK" class="ios-card">
-                
+                <div class="ios-card-header" style="margin-bottom: 10px;">
+                    <span class="ios-card-title"><span class="emoji">📱</span> 订单创建</span>
+                    <span class="ios-card-sub" id="ttlCurrentBadge">180 秒</span>
+                </div>
                 <button data-page-node-id="NI5UTBKhvXrML5nUQLQrSJ" class="btn btn-primary btn-block" onclick="createSingleOrder()">创建新订单</button>
                 <div data-page-node-id="EmlTaQFI5Cxj8YYAv7FS4D" class="form-group" style="margin-top:10px;margin-bottom:10px">
                     <label data-page-node-id="mpmBF7gBydljk7bOjtTV5x">号码倒计时</label>
@@ -473,7 +479,10 @@
             </div>
 
             <div data-page-node-id="KmSSGuJJlWjUH54DHFYPP5" class="ios-card">
-                
+                <div class="ios-card-header" style="margin-bottom: 10px;">
+                    <span class="ios-card-title"><span class="emoji">🔒</span> 释放链接</span>
+                    <span class="ios-card-sub">使订单失效</span>
+                </div>
                 <div data-page-node-id="57hCccqm7NjfHLh19Sy6xE" class="batch-row">
                     <div data-page-node-id="N1wp57ZRdoZgDLTiRF2ybr" class="form-group"><label data-page-node-id="8bokxSjEAHI9GYS9KTE0o7">订单号</label><input data-page-node-id="L27nEGW57pV5iuapipyRnI" type="text" id="lockOid" placeholder="HZxxxxx"></div>
                     <button data-page-node-id="UKtAtMYDmJakAxBLlycx2k" class="btn btn-danger" onclick="lockOrder()">释放</button>
