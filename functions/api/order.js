@@ -85,7 +85,7 @@ export async function onRequest(context) {
       'generateCard', 'activateCard', 'verifyCard', 'cardList', 'deleteCard',
       'createOrder', 'listActiveOrders', 'listAllOrders', 'releaseAllOrders',
       'cancelRecvPhone', 'saveApiConfig', 'getApiConfig', 'rebuildOrderIndex',
-      'getNotice'
+      'getNotice', 'clearOrders'
     ];
     if (!oid && !poolActions.includes(action)) {
       return jsonResponse({ error: '缺少订单ID' }, 400);
@@ -430,6 +430,17 @@ export async function onRequest(context) {
       case 'rebuildOrderIndex': {
         // D1 模式不再需要 JSON 索引，保留接口以兼容前端
         return jsonResponse({ success: true, total: 0, message: 'D1 模式无需重建索引' });
+      }
+
+      case 'clearOrders': {
+        // 交接/出售用：清空订单、活跃索引、接码日志，并把号池里的占用状态复位
+        await DB.batch([
+          DB.prepare('DELETE FROM orders'),
+          DB.prepare('DELETE FROM active_orders'),
+          DB.prepare('DELETE FROM phone_logs'),
+          DB.prepare("UPDATE phone_pool SET status = 'available', oid = NULL, expire = NULL WHERE status = 'in_use'")
+        ]);
+        return jsonResponse({ success: true, message: '订单数据已清空' });
       }
 
       case 'releaseAllOrders': {

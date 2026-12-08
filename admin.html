@@ -637,6 +637,25 @@
                 <div id="noticeSaveResult" class="hidden alert alert-success">✅ 公告已保存并发布到用户端</div>
             </div>
 
+            <div class="ios-card">
+                <div class="ios-card-header">
+                    <span class="ios-card-title"><span class="emoji">🧹</span> 交接清空</span>
+                </div>
+                <p style="font-size: 13px; color: var(--text-tertiary); line-height: 1.6; margin-bottom: 14px;">
+                    出售或转交前使用。清除本机与云端保存的 API 账号密码、项目 ID、过滤参数、用户端公告、倒计时设置，以及记住的登录密码，并退出登录。清空后需重新填写账号密码才能取号。
+                </p>
+                <button class="btn btn-danger btn-block" onclick="clearAllConfig()">🧹 一键清空配置</button>
+                <div id="clearConfigResult" class="hidden alert alert-success" style="margin-top: 10px;">✅ 配置已清空</div>
+
+                <div style="height: 1px; background: var(--separator); margin: 18px 0;"></div>
+
+                <p style="font-size: 13px; color: var(--text-tertiary); line-height: 1.6; margin-bottom: 14px;">
+                    服务器上还留着历史订单（含手机号与验证码），出售前建议一并删除。仅清订单与接码记录，不影响号池里已添加的号码。
+                </p>
+                <button class="btn btn-secondary btn-block" onclick="clearServerOrders()">🗑 清空服务器订单记录</button>
+                <div id="clearOrdersResult" class="hidden alert alert-success" style="margin-top: 10px;">✅ 订单记录已清空</div>
+            </div>
+
             <div class="ios-card" style="text-align: center;">
                 <button class="btn btn-danger btn-block" onclick="logout()" style="padding: 12px; font-size: 15px;">退出登录</button>
             </div>
@@ -964,6 +983,96 @@
                     el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 2000);
                     updateNoticeUI();
                     showToast('✅ 公告已发布到用户端');
+                };
+
+                /* ---------- 交接清空 ---------- */
+                window.clearAllConfig = async function() {
+                    if (!confirm('确定清空全部保存的配置吗？\n\n将清除：API 账号密码、项目 ID、过滤参数、用户端公告、倒计时设置、记住的登录密码。\n\n清空后会自动退出登录，需重新填写账号密码才能使用。此操作不可恢复。')) return;
+
+                    showToast('⏳ 正在清空配置...');
+
+                    // 1) 云端配置清空（复用 saveApiConfig，全部字段置空）
+                    let cloudOk = false;
+                    try {
+                        const qs = new URLSearchParams({
+                            action:       'saveApiConfig',
+                            apiUser:      '',
+                            apiPass:      '',
+                            sid:          DEFAULT_CONFIG.sid,
+                            ascription:   '',
+                            paragraph:    '',
+                            exclude:      '',
+                            uid:          '',
+                            customNotice: ''
+                        });
+                        const resp = await fetch(`${API_BASE}?${qs.toString()}`);
+                        const data = await resp.json();
+                        cloudOk = !!(data && data.success);
+                    } catch (e) {
+                        console.warn('云端配置清空失败:', e);
+                    }
+
+                    // 2) 本地缓存与记住的密码
+                    try {
+                        localStorage.removeItem(CONFIG_KEY);
+                        localStorage.removeItem(TTL_KEY);
+                        localStorage.removeItem('admin_remembered');
+                        sessionStorage.removeItem('admin_logged_in');
+                    } catch (e) {}
+
+                    // 3) 界面复位
+                    applyConfigToForm(Object.assign({}, DEFAULT_CONFIG));
+                    const ttlEl = document.getElementById('customOrderTtl');
+                    if (ttlEl) ttlEl.value = 180;
+                    updateTtlBadge(180);
+                    updateNoticeUI();
+
+                    const el = document.getElementById('clearConfigResult');
+                    if (el) {
+                        if (cloudOk) {
+                            el.textContent = '✅ 配置已清空（云端已同步），即将退出登录';
+                            el.classList.remove('hidden');
+                            el.classList.remove('alert-error');
+                            el.classList.add('alert-success');
+                        } else {
+                            el.textContent = '⚠️ 本机已清空，但云端同步失败，请检查网络后重试';
+                            el.classList.remove('hidden', 'alert-success');
+                            el.classList.add('alert-error');
+                        }
+                    }
+                    showToast(cloudOk ? '✅ 配置已清空' : '⚠️ 云端同步失败，请检查网络');
+
+                    // 4) 退出登录，交接到干净的登录页
+                    setTimeout(() => {
+                        adminBox.classList.add('hidden');
+                        loginBox.classList.remove('hidden');
+                        if (loginPass) loginPass.value = '';
+                        if (rememberMe) rememberMe.checked = false;
+                        if (loginError) loginError.classList.add('hidden');
+                    }, 1000);
+                };
+
+                window.clearServerOrders = async function() {
+                    if (!confirm('确定清空服务器上的全部订单记录吗？\n\n将删除：全部订单、历史接码记录（手机号与验证码）。此操作不可恢复。\n\n如果刚更新过代码，需先重新部署 Worker 此按钮才可用。')) return;
+
+                    showToast('⏳ 正在清空订单记录...');
+                    try {
+                        const data = await fetchWithTimeout(`${API_BASE}?action=clearOrders`, 15000);
+                        if (!data || data.success !== true) {
+                            throw new Error((data && data.error) || '后端未支持该操作');
+                        }
+                        const el = document.getElementById('clearOrdersResult');
+                        if (el) {
+                            el.textContent = '✅ 订单记录已清空';
+                            el.classList.remove('hidden');
+                            setTimeout(() => el.classList.add('hidden'), 3000);
+                        }
+                        showToast('✅ 订单记录已清空');
+                        window.cachedActiveOrders = [];
+                        window.recordLoaded = false;
+                    } catch (e) {
+                        showToast('⚠️ 清空失败：' + e.message);
+                    }
                 };
 
                 /* ---------- 订单创建 ---------- */
