@@ -92,6 +92,40 @@
             color: var(--primary);
         }
 
+        /* 多次接码信息条 */
+        .reuse-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #5856D6;
+            background: linear-gradient(135deg, rgba(88, 86, 214, 0.12), rgba(0, 122, 255, 0.10));
+            border: 1px solid rgba(88, 86, 214, 0.22);
+            letter-spacing: 0.2px;
+        }
+        .reuse-chip.is-used-up {
+            color: var(--text-tertiary);
+            background: rgba(142, 142, 147, 0.12);
+            border-color: rgba(142, 142, 147, 0.22);
+        }
+
+        /* 已完成：继续接码 */
+        #continueBox { margin-top: 12px; }
+        #continueBox .btn-primary {
+            font-size: 15px;
+            padding: 14px 12px;
+        }
+        #continueHint {
+            margin-top: 9px;
+            font-size: 12.5px;
+            color: var(--text-tertiary);
+            line-height: 1.5;
+        }
+
         .btn {
             display: inline-flex;
             align-items: center;
@@ -419,6 +453,8 @@
                 <div class="logo"><span class="emoji">📱</span> 获取验证码</div>
                 <!-- 订单号显示区（点击自动复制已在 JS 中绑定） -->
                 <div class="order-id" id="orderIdDisplay" title="点击复制订单号"></div>
+                <!-- 多次接码信息（单次接码时自动隐藏） -->
+                <div class="reuse-chip hidden" id="reuseChip"></div>
             </div>
 
             <div id="customNoticeBox" class="custom-notice-box hidden"></div>
@@ -452,7 +488,7 @@
                     <div class="cd-label">⏳ 号码有效期倒计时</div>
                     <div class="cd-num" id="countdownDisplay">180s</div>
                     <div class="cd-track"><div class="cd-fill" id="countdownFill"></div></div>
-                    <div class="cd-label" style="font-size:12px;opacity:0.85;">倒计时结束号码将自动释放</div>
+                    <div class="cd-label" style="font-size:12px;opacity:0.85;" id="countdownHint">倒计时结束号码将自动释放</div>
                     <div class="cd-label" style="font-size:12px;opacity:0.85;margin-top:2px;">耐心等待验证码，超时可重新取号</div>
                 </div>
 
@@ -472,8 +508,8 @@
             </div>
 
             <div id="timeoutBox" class="hidden">
-                <div class="status-text status-warning">⏰ 手机号已过期（<span id="timeoutTtlText">180</span>秒未收到验证码）</div>
-                <p class="text-tertiary" style="margin-top: 8px;">号码已自动释放，请重新获取新号码</p>
+                <div class="status-text status-warning" id="timeoutTitle">⏰ 手机号已过期（<span id="timeoutTtlText">180</span>秒未收到验证码）</div>
+                <p class="text-tertiary" style="margin-top: 8px;" id="timeoutDesc">号码已自动释放，请重新获取新号码</p>
                 <button class="btn btn-primary" onclick="getPhone()" id="getPhoneBtnTimeout" style="margin-top: 16px;">重新获取手机号</button>
             </div>
 
@@ -495,6 +531,12 @@
                         <button class="btn-copy" onclick="copyPhone()">📋 复制手机号</button>
                         <button class="btn-copy" onclick="copyCode()">📋 复制验证码</button>
                     </div>
+                </div>
+
+                <!-- 多次接码：还有剩余次数时显示“继续接码” -->
+                <div id="continueBox" class="hidden">
+                    <button class="btn btn-primary" onclick="continueRecv()" id="continueBtn">🔁 继续接码（同一号码）</button>
+                    <p id="continueHint"></p>
                 </div>
 
             </div>
@@ -549,7 +591,7 @@
 
             let currentTtl = DEFAULT_TTL;
             let currentOid = null;
-            let currentSid = '24085';
+            let currentSid = '';
             let currentPhone = null;
             let countdownTimer = null;
             let pollingTimer = null;
@@ -560,6 +602,11 @@
             let pureCode = '';
             let pollAttempts = 0;
             let hasShownCodeModal = false;
+
+            // 多次接码相关
+            let currentMaxRecv = 1;
+            let currentRecvCount = 0;
+            let currentReusePhone = '';
 
             const noOrderView = document.getElementById('noOrderView');
             const orderView = document.getElementById('orderView');
@@ -586,6 +633,11 @@
             const releaseBtn = document.getElementById('releaseBtn');
             const pollingIndicator = document.getElementById('pollingIndicator');
             const pollCount = document.getElementById('pollCount');
+            const reuseChip = document.getElementById('reuseChip');
+            const continueBox = document.getElementById('continueBox');
+            const continueBtn = document.getElementById('continueBtn');
+            const continueHint = document.getElementById('continueHint');
+            const timeoutDesc = document.getElementById('timeoutDesc');
 
             // ===== 收到验证码弹窗 =====
             const codeOverlay = document.getElementById('codeOverlay');
@@ -724,6 +776,59 @@
                 if (timeoutTtlText) timeoutTtlText.textContent = sec;
             }
 
+            // ===== 多次接码：状态同步与展示 =====
+            function applyReuseInfo(data) {
+                if (!data) return;
+                if (data.maxRecv !== undefined && data.maxRecv !== null) {
+                    const max = parseInt(data.maxRecv, 10);
+                    if (Number.isFinite(max) && max >= 1) currentMaxRecv = max;
+                }
+                if (data.recvCount !== undefined && data.recvCount !== null) {
+                    const cnt = parseInt(data.recvCount, 10);
+                    if (Number.isFinite(cnt) && cnt >= 0) currentRecvCount = cnt;
+                }
+                if (typeof data.reusePhone === 'string' && data.reusePhone) {
+                    currentReusePhone = data.reusePhone;
+                }
+                renderReuseChip();
+
+                const cdHint = document.getElementById('countdownHint');
+                if (cdHint) {
+                    cdHint.textContent = (currentMaxRecv >= 2 && currentRecvCount > 0)
+                        ? '倒计时结束后号码保留，可继续用同号接码'
+                        : '倒计时结束号码将自动释放';
+                }
+            }
+
+            function renderReuseChip() {
+                if (!reuseChip) return;
+                if (currentMaxRecv < 2) {
+                    reuseChip.classList.add('hidden');
+                    return;
+                }
+                const remaining = Math.max(0, currentMaxRecv - currentRecvCount);
+                reuseChip.classList.remove('hidden');
+                reuseChip.classList.toggle('is-used-up', remaining <= 0);
+                reuseChip.textContent = remaining > 0
+                    ? `🔁 可接码 ${currentMaxRecv} 次 · 已接 ${currentRecvCount} 次 · 剩余 ${remaining} 次`
+                    : `🔁 可接码 ${currentMaxRecv} 次 · 已全部用完`;
+            }
+
+            function renderContinue(phone) {
+                if (!continueBox) return;
+                const remaining = Math.max(0, currentMaxRecv - currentRecvCount);
+                if (currentMaxRecv >= 2 && remaining > 0) {
+                    const num = phone || currentReusePhone || currentPhone || '';
+                    continueBox.classList.remove('hidden');
+                    continueBtn.textContent = num
+                        ? `🔁 继续接码（沿用 ${num}，剩余 ${remaining} 次）`
+                        : `🔁 继续接码（沿用同一号码，剩余 ${remaining} 次）`;
+                    continueHint.textContent = '继续接码将沿用上方手机号，无需重新分配号码。';
+                } else {
+                    continueBox.classList.add('hidden');
+                }
+            }
+
             // 加载管理端配置的公告（只请求公告接口，不含敏感信息）
             async function loadNotice() {
                 try {
@@ -755,7 +860,8 @@
                 const url = new URL(API_BASE, location.origin);
                 url.searchParams.set('action', action);
                 url.searchParams.set('oid', currentOid);
-                url.searchParams.set('sid', currentSid);
+                // 仅当链接明确携带 sid 时才传，避免用空值/默认值覆盖后端云端配置
+                if (currentSid) url.searchParams.set('sid', currentSid);
                 Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
                 const resp = await fetch(url);
                 const data = await resp.json();
@@ -786,8 +892,9 @@
                 }
             }
 
-            function handleGotCode(phone, code) {
+            function handleGotCode(phone, code, info) {
                 isOrderDone = true;
+                applyReuseInfo(info);
                 disableAllButtons();
                 stopAllTimers();
                 if (phone) {
@@ -798,6 +905,7 @@
                 codeDisplay.textContent = code;
                 showUI('done');
                 setStatus('验证码已收到', 'success');
+                renderContinue(phone || currentReusePhone || currentPhone);
 
                 // ★ 弹出“已收到验证码”卡片
                 showCodeModal(phone || currentPhone, code);
@@ -808,6 +916,17 @@
                 stopAllTimers();
                 enableGetButtons();
                 showUI('timeout');
+
+                const remaining = Math.max(0, currentMaxRecv - currentRecvCount);
+                if (currentMaxRecv >= 2 && currentRecvCount > 0 && remaining > 0) {
+                    if (timeoutDesc) {
+                        timeoutDesc.textContent = `原号码已保留，可继续使用同一号码接码（已接 ${currentRecvCount}/${currentMaxRecv} 次，剩余 ${remaining} 次）。`;
+                    }
+                    if (getPhoneBtnTimeout) getPhoneBtnTimeout.textContent = '🔁 继续使用原号码';
+                } else {
+                    if (timeoutDesc) timeoutDesc.textContent = '号码已自动释放，请重新获取新号码';
+                    if (getPhoneBtnTimeout) getPhoneBtnTimeout.textContent = '重新获取手机号';
+                }
                 setStatus('手机号已过期，可重新获取', 'warning');
             }
 
@@ -825,6 +944,7 @@
                     try {
                         const statusData = await apiCall('status');
                         if (statusData.ttl) updateTtlText(statusData.ttl);
+                        applyReuseInfo(statusData);
 
                         if (statusData.status === 'expired') {
                             handleExpired();
@@ -839,20 +959,21 @@
                         }
 
                         if (statusData.status === 'done' && statusData.code) {
-                            handleGotCode(statusData.phone, statusData.code);
+                            handleGotCode(statusData.phone, statusData.code, statusData);
                             return;
                         }
 
                         if (statusData.status === 'active') {
                             const sms = await apiCall('getSMS');
                             if (sms.ttl) updateTtlText(sms.ttl);
+                            applyReuseInfo(sms);
 
                             if (sms.status === 'expired') {
                                 handleExpired();
                                 return;
                             }
                             if (sms.status === 'done' && sms.code) {
-                                handleGotCode(statusData.phone, sms.code);
+                                handleGotCode(statusData.phone, sms.code, sms);
                                 return;
                             }
                         }
@@ -890,18 +1011,33 @@
                 try {
                     const data = await apiCall('getPhone');
                     if (data.ttl) updateTtlText(data.ttl);
+                    applyReuseInfo(data);
 
                     if (data.status === 'done') {
-                        handleGotCode(data.phone, data.code);
+                        handleGotCode(data.phone, data.code, data);
                         return;
                     }
 
                     currentPhone = data.phone;
                     phoneDisplay.textContent = data.phone;
                     startCountdown(data.expire);
-                    setStatus('手机号已获取，正在等待验证码...', 'info');
+                    if (data.reuseFailed) {
+                        setStatus('原号码已失效，已为你分配新号码', 'warning');
+                    } else if (data.reused) {
+                        setStatus('已沿用原号码，正在等待验证码...', 'info');
+                    } else {
+                        setStatus('手机号已获取，正在等待验证码...', 'info');
+                    }
                     startPolling();
                 } catch (e) {
+                    if (e.message && e.message.includes('次数已用完')) {
+                        isOrderDone = true;
+                        stopAllTimers();
+                        showUI('done');
+                        setStatus('本链接接码次数已用完', 'warning');
+                        renderContinue(currentPhone || currentReusePhone);
+                        return;
+                    }
                     if (e.status === 403 || e.status === 404 || e.message.includes('释放') || e.message.includes('失效')) {
                         isOrderLocked = true;
                         stopAllTimers();
@@ -914,6 +1050,17 @@
                 } finally {
                     isGettingPhone = false;
                 }
+            };
+
+            // 多次接码：继续沿用同一号码再接一次
+            window.continueRecv = function() {
+                if (isGettingPhone || isOrderLocked) return;
+                isOrderDone = false;
+                isOrderExpired = false;
+                hasShownCodeModal = false;
+                pollAttempts = 0;
+                if (continueBox) continueBox.classList.add('hidden');
+                getPhone();
             };
 
             function startCountdown(expireTs) {
@@ -945,7 +1092,12 @@
                     countdownTimer = null;
                     if (firedExpire) return;
                     firedExpire = true;
-                    setStatus('号码已到期，正在自动释放...', 'warning');
+                    setStatus(
+                        (currentMaxRecv >= 2 && currentRecvCount > 0)
+                            ? '号码已到期，原号码已保留'
+                            : '号码已到期，正在自动释放...',
+                        'warning'
+                    );
                     try {
                         const data = await apiCall('status');
                         if (data && data.ttl) updateTtlText(data.ttl);
@@ -980,6 +1132,7 @@
                 try {
                     const data = await apiCall('status');
                     if (data.ttl) updateTtlText(data.ttl);
+                    applyReuseInfo(data);
 
                     if (data.status === 'invalid' || data.status === 'released') {
                         isOrderLocked = true;
@@ -989,9 +1142,7 @@
                     }
 
                     if (data.status === 'expired') {
-                        enableGetButtons();
-                        showUI('timeout');
-                        setStatus('手机号已过期，可重新获取', 'warning');
+                        handleExpired();
                         return;
                     }
 
@@ -1004,6 +1155,7 @@
                         codeDisplay.textContent = data.code;
                         showUI('done');
                         setStatus('验证码已收到', 'success');
+                        renderContinue(data.phone || data.reusePhone);
                         return;
                     }
 
@@ -1012,6 +1164,7 @@
                         disableAllButtons();
                         currentPhone = data.phone;
                         phoneDisplay.textContent = data.phone;
+                        if (continueBox) continueBox.classList.add('hidden');
                         startCountdown(data.expire);
                         showUI('active');
                         setStatus('手机号已获取，正在等待验证码...', 'info');
